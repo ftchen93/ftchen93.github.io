@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixing My Own Blog, Five Years Later · FtChen</title>
+  <meta name="description" content="I came back to my 2021 Hugo blog and found it had been frozen for five years. Here is what broke and how I fixed it.">
+  <meta property="og:title" content="Fixing My Own Blog, Five Years Later">
+  <meta property="og:description" content="I came back to my 2021 Hugo blog and found it had been frozen for five years. Here is what broke and how I fixed it.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="/assets/img/github-mark.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f7d5b'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='700' fill='white' text-anchor='middle'%3EFT%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/theme.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/">FtChen<span>.</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#about" class="hide-sm">About</a>
+        <a href="/#writing">Writing</a>
+        <a href="/#contact">Contact</a>
+        <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article class="article">
+      <header class="article-head">
+        <div class="meta"><time datetime="2026-11-29">29 November 2026</time><span class="tag">#blog</span></div>
+        <h1>Fixing My Own Blog, Five Years Later</h1>
+        <p class="lede">A follow-up to my first two posts, and what I got wrong after them.</p>
+      </header>
+      <p>In March 2021 I wrote <a href="/posts/my-first-post.html">two</a> <a href="/posts/my-first-post-cont.html">posts</a> about setting up this blog with Hugo and GitHub Pages. I said I was "all set". And for a few months, I was.</p>
+      <p>Then I stopped looking at it. Five years later I came back, and the site I thought I had wasn't the site anyone could see.</p>
+
+      <h2>What actually happened</h2>
+      <p>Digging through the git history, the story turned out to be two commits on one evening in June 2021, named <code>test</code> and <code>try</code>. I can tell from the names that I didn't know what I was doing.</p>
+      <ol>
+        <li><strong><code>test</code></strong> moved the whole project into a subfolder. That quietly removed the link to the Hugo theme, which was a git submodule.</li>
+        <li><strong><code>try</code></strong> moved everything back out. But the deploy workflow landed in <code>workflows/</code> instead of <code>.github/workflows/</code>, and the theme link never came back.</li>
+      </ol>
+      <p>GitHub only runs workflows from <code>.github/workflows/</code>, so from that evening on, nothing deployed. The live site stayed frozen at the build from March 2021, served from a separate <code>gh-pages</code> branch. Nothing looked broken, because nothing was changing.</p>
+
+      <h2>Then the domain expired</h2>
+      <p>The old site used a custom domain, <code>blog.ftchen.site</code>. At some point I let it lapse. GitHub Pages still had the domain saved, so visiting <code>ftchen93.github.io</code> redirected to an address that no longer existed. Every link inside the old site was built with that domain baked in, too.</p>
+      <p>Two more small mistakes were hiding in there: the <code>CNAME</code> file contained <code>https://blog.ftchen.site</code> (it should hold only the domain name), and it sat in a folder where it did nothing.</p>
+
+      <h2>How I fixed it</h2>
+      <ol>
+        <li><strong>Dropped Hugo.</strong> I rebuilt the site as plain HTML and CSS. There's no build step and no theme to keep in sync, so GitHub Pages serves the files exactly as they are in the repo. For a personal site with a handful of posts, that's a much better trade.</li>
+        <li><strong>Removed the expired domain</strong> under <strong>Settings → Pages → Custom domain</strong>.</li>
+        <li><strong>Pointed Pages at the right branch.</strong> In the same settings, I switched the source from <code>gh-pages</code> (the frozen 2021 build) to <code>master</code>, folder <code>/ (root)</code>.</li>
+      </ol>
+      <p>The site is back at <a href="https://ftchen93.github.io">ftchen93.github.io</a>, and this post is the proof that publishing works again.</p>
+
+      <h2>Lessons</h2>
+      <ol>
+        <li><strong>Check the live URL, not <code>localhost</code>.</strong> A site can look fine for years while serving an old build.</li>
+        <li><strong>Name commits after what they do.</strong> "test" and "try" told future me nothing.</li>
+        <li><strong>Fewer moving parts break less.</strong> No build step means nothing to silently stop running.</li>
+        <li><strong>Put domain renewals in your calendar,</strong> or don't use a custom domain at all.</li>
+      </ol>
+
+      <nav class="post-nav" aria-label="Post navigation">
+        <a href="/posts/my-first-post-cont.html"><span>Previous post</span>← My First Post, Continued</a>
+        <a href="/#writing" style="text-align:right"><span>Back to</span>All posts</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© <span id="year">2026</span> Fun Tat Chen</span>
+      <span><a href="https://github.com/ftchen93/ftchen93.github.io">Source on GitHub</a></span>
+    </div>
+  </footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
